@@ -1,0 +1,258 @@
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+/* ── Variables ── */
+:root {
+  --bg: #08080a;
+  --surface: #0f0f13;
+  --surface2: #131318;
+  --border: #1e1e26;
+  --border2: #30303c;
+  --text: #e2e2ee;
+  --muted: #52526a;
+  --amber: #f59e0b;
+}
+
+/* ── Base ── */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+}
+
+/* CRT scanlines */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px
+  );
+}
+
+/* ── Animations ── */
+@keyframes pulseGlow { 0%,100%{opacity:1} 50%{opacity:0.25} }
+@keyframes blink     { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes fadeUp    { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scan      { 0%{transform:translateY(-100%)} 100%{transform:translateY(100vh)} }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── Scan line ── */
+.scan-line {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  pointer-events: none; z-index: 9997;
+  background: linear-gradient(transparent, rgba(245,158,11,0.06), transparent);
+  animation: scan 9s linear infinite;
+}
+
+/* ── Typography helpers ── */
+.label-sm {
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* ── Form elements ── */
+.field-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field-input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
+}
+textarea.field-input {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.6;
+}
+
+/* ── Buttons ── */
+.btn-submit {
+  background: var(--amber);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.04em;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-submit:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+.btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.btn-delete {
+  background: transparent;
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #ef4444;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.btn-delete:hover { background: rgba(239,68,68,0.1); }
+
+/* ── Type switcher tabs ── */
+.type-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+  background: transparent;
+  color: var(--muted);
+}
+.type-tab.active-video {
+  background: rgba(245,158,11,0.12);
+  color: #f59e0b;
+  border-color: rgba(245,158,11,0.3);
+}
+.type-tab.active-text {
+  background: rgba(59,130,246,0.12);
+  color: #3b82f6;
+  border-color: rgba(59,130,246,0.3);
+}
+
+/* ── Job card ── */
+.job-card { animation: fadeUp 0.3s ease; }
+
+/* ── Drop zone ── */
+.drop-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 10px;
+  padding: 24px 16px;
+  background: var(--surface2);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.drop-zone:hover   { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.04); }
+.drop-zone.drag-over { border-color: #f59e0b; background: rgba(245,158,11,0.06); }
+.drop-zone.has-file  { border-color: #10b981; background: rgba(16,185,129,0.06); }
+
+/* ── Layout ── */
+.page-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.jobs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Mobile tabs — hidden on desktop */
+.mobile-tabs { display: none; }
+.hide-on-mobile { display: block; }
+.show-on-mobile { display: none; }
+
+/* ── Tablet ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .main-grid { grid-template-columns: 300px 1fr; gap: 18px; }
+}
+
+/* ── Pipeline explainer ── */
+.pipeline-explainer-scroll {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.pipeline-explainer-scroll::-webkit-scrollbar { height: 2px; }
+.pipeline-explainer-scroll::-webkit-scrollbar-thumb { background: var(--border2); }
+
+@media (max-width: 767px) {
+  .pipeline-explainer-scroll { gap: 0; }
+}
+@media (max-width: 767px) {
+  .page-wrap { padding: 0 14px 80px; }
+
+  .main-grid { display: block; }
+
+  .sidebar {
+    position: static;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 0;
+  }
+
+  /* Tab switcher */
+  .mobile-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .mob-tab-btn {
+    flex: 1;
+    padding: 11px 8px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .mob-tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* Hide/show per tab */
+  .tab-hide { display: none !important; }
+
+  .hide-on-mobile { display: none !important; }
+  .show-on-mobile { display: block; }
+}
